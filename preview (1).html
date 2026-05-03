@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cardiovascular Quiz - Created by Dr Mansoor Babury</title>
+<style>
+    body{
+        font-family: Arial, sans-serif;
+        background:#f4f6f9;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        min-height:100vh;
+        margin:0;
+    }
+    .quiz-container{
+        background:white;
+        width:90%;
+        max-width:800px;
+        padding:30px;
+        border-radius:15px;
+        box-shadow:0 8px 25px rgba(0,0,0,0.1);
+    }
+    h1{
+        text-align:center;
+        color:#1a237e;
+    }
+    .timer{
+        font-size:20px;
+        font-weight:bold;
+        color:#d32f2f;
+        text-align:right;
+        margin-bottom:15px;
+    }
+    .question{
+        font-size:22px;
+        margin-bottom:20px;
+        font-weight:bold;
+    }
+    .option{
+        display:block;
+        background:#eef2f7;
+        padding:15px;
+        margin:10px 0;
+        border-radius:10px;
+        cursor:pointer;
+        transition:0.3s;
+    }
+    .option:hover{
+        background:#dbeafe;
+    }
+    .correct{
+        background:#4caf50 !important;
+        color:white;
+    }
+    .wrong{
+        background:#f44336 !important;
+        color:white;
+    }
+    button{
+        margin-top:20px;
+        padding:12px 25px;
+        background:#1a73e8;
+        color:white;
+        border:none;
+        border-radius:8px;
+        cursor:pointer;
+        font-size:16px;
+        display:none;
+    }
+    button:hover{
+        background:#1557b0;
+    }
+    .result{
+        text-align:center;
+        font-size:24px;
+        font-weight:bold;
+    }
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>Cardiovascular Quiz<br><small>Created by Dr Mansoor Babury</small></h1>
+    <div class="timer">Time Left: <span id="time">35</span>s</div>
+    <div id="quiz">
+        <div class="question" id="question"></div>
+        <div id="options"></div>
+        <button id="nextBtn">Next Question</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+{
+q:"Which chamber forms the most posterior part of the heart?",
+options:["Right atrium","Right ventricle","Left atrium","Left ventricle"],
+answer:2
+},
+{
+q:"Left atrial enlargement can compress esophagus causing:",
+options:["Hematemesis","Dysphagia","Hoarseness","Dyspnea"],
+answer:1
+},
+{
+q:"Compression of left recurrent laryngeal nerve by enlarged LA causes:",
+options:["Dysphagia","Hiccups","Hoarseness","Stridor"],
+answer:2
+},
+{
+q:"Most anterior part of the heart is:",
+options:["RA","RV","LA","LV"],
+answer:1
+},
+{
+q:"Most commonly injured chamber in chest trauma:",
+options:["LA","LV","RA","RV"],
+answer:3
+},
+{
+q:"Forms 2/3 of inferior cardiac surface:",
+options:["RV","LV","RA","LA"],
+answer:1
+},
+{
+q:"Outermost pericardial layer:",
+options:["Fibrous pericardium","Parietal pericardium","Epicardium","Myocardium"],
+answer:0
+},
+{
+q:"Pericardial space lies between:",
+options:["Fibrous & Parietal","Parietal & Epicardium","Fibrous & Myocardium","Epicardium & Myocardium"],
+answer:1
+},
+{
+q:"Pericardium innervated by:",
+options:["Vagus","Sympathetic chain","Phrenic nerve","Intercostal nerves"],
+answer:2
+},
+{
+q:"Pericarditis referred pain commonly to:",
+options:["Abdomen","Neck/Shoulder","Lower back","Jaw"],
+answer:1
+},
+{
+q:"Most commonly occluded coronary artery:",
+options:["RCA","LCX","LAD","PDA"],
+answer:2
+},
+{
+q:"LAD supplies:",
+options:["Posterior 1/3 septum","SA node","Anterior 2/3 septum","LA"],
+answer:2
+},
+{
+q:"PDA supplies:",
+options:["Anterior LV","Posterior 1/3 IV septum","RV outflow","LA"],
+answer:1
+},
+{
+q:"Right dominant circulation means PDA arises from:",
+options:["LAD","LCX","RCA","Left main"],
+answer:2
+},
+{
+q:"Most common coronary dominance:",
+options:["Left","Right","Co-dominant","Balanced"],
+answer:1
+},
+{
+q:"Coronary blood flow peaks during:",
+options:["Systole","Early diastole","Late systole","Atrial systole"],
+answer:1
+},
+{
+q:"Coronary sinus drains into:",
+options:["LV","LA","RA","RV"],
+answer:2
+},
+{
+q:"Most deoxygenated blood in body found in:",
+options:["Pulmonary artery","SVC","Coronary sinus","IVC"],
+answer:2
+},
+{
+q:"Stroke volume depends on:",
+options:["Preload only","Afterload only","Contractility only","All three"],
+answer:3
+},
+{
+q:"Increased afterload causes SV:",
+options:["Increase","Decrease","No effect","Variable"],
+answer:1
+},
+{
+q:"Increased preload causes:",
+options:["↓ SV","↑ SV","↓ Contractility","↓ HR"],
+answer:1
+},
+{
+q:"Stroke work proportional to:",
+options:["HR×SV","SV×MAP","CO×BP","HR×MAP"],
+answer:1
+},
+{
+q:"Drug increasing contractility:",
+options:["β-blocker","Digoxin","Acidosis","Hypoxia"],
+answer:1
+},
+{
+q:"Catecholamines increase contractility via:",
+options:["β2","α1","β1","M2"],
+answer:2
+},
+{
+q:"Digoxin mechanism:",
+options:["Block Ca channels","Block Na/K ATPase","Stim β1","Increase cAMP"],
+answer:1
+},
+{
+q:"Decreases contractility:",
+options:["Catecholamines","Digoxin","Hypoxia","Exercise"],
+answer:2
+},
+{
+q:"Preload approximated by:",
+options:["MAP","SVR","EDV","ESV"],
+answer:2
+},
+{
+q:"Nitroglycerin decreases preload by:",
+options:["Arterial dilation","Venous dilation","↑ HR","↑ Contractility"],
+answer:1
+},
+{
+q:"Afterload approximated by:",
+options:["CVP","MAP","EDV","HR"],
+answer:1
+},
+{
+q:"Chronic increased afterload causes LV:",
+options:["Dilation","Hypertrophy","Atrophy","Fibrosis"],
+answer:1
+},
+{
+q:"Myocardial O2 demand increases with:",
+options:["↓ HR","↓ Contractility","↑ Afterload","↓ Radius"],
+answer:2
+},
+{
+q:"Laplace law wall tension proportional to:",
+options:["P/R","R/P","P×R","P×Thickness"],
+answer:2
+},
+{
+q:"Most increases myocardial O2 demand:",
+options:["Bradycardia","Reduced afterload","Increased ventricular diameter","Venodilation"],
+answer:2
+}
+];
+
+let currentQuestion = 0;
+let score = 0;
+let timeLeft = 35;
+let timer;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const nextBtn = document.getElementById("nextBtn");
+const timeEl = document.getElementById("time");
+
+function loadQuestion(){
+    clearInterval(timer);
+    timeLeft = 35;
+    timeEl.textContent = timeLeft;
+    timer = setInterval(countdown,1000);
+
+    let q = quizData[currentQuestion];
+    questionEl.textContent = `${currentQuestion+1}. ${q.q}`;
+    optionsEl.innerHTML = "";
+    nextBtn.style.display = "none";
+
+    q.options.forEach((option,index)=>{
+        const btn = document.createElement("div");
+        btn.classList.add("option");
+        btn.textContent = option;
+        btn.onclick = ()=>selectAnswer(btn,index);
+        optionsEl.appendChild(btn);
+    });
+}
+
+function countdown(){
+    timeLeft--;
+    timeEl.textContent = timeLeft;
+    if(timeLeft<=0){
+        clearInterval(timer);
+        lockQuestion();
+        nextBtn.style.display="block";
+    }
+}
+
+function selectAnswer(selected,index){
+    clearInterval(timer);
+    const correct = quizData[currentQuestion].answer;
+    const options = document.querySelectorAll(".option");
+
+    options.forEach((opt,i)=>{
+        opt.onclick=null;
+        if(i===correct) opt.classList.add("correct");
+        if(i===index && i!==correct) opt.classList.add("wrong");
+    });
+
+    if(index===correct) score++;
+
+    nextBtn.style.display="block";
+}
+
+function lockQuestion(){
+    const correct = quizData[currentQuestion].answer;
+    const options = document.querySelectorAll(".option");
+    options.forEach((opt,i)=>{
+        opt.onclick=null;
+        if(i===correct) opt.classList.add("correct");
+    });
+}
+
+nextBtn.onclick = ()=>{
+    currentQuestion++;
+    if(currentQuestion<quizData.length){
+        loadQuestion();
+    }else{
+        showResult();
+    }
+};
+
+function showResult(){
+    document.getElementById("quiz").innerHTML = `
+        <div class="result">
+            Quiz Completed!<br><br>
+            Your Score: ${score} / ${quizData.length}<br><br>
+            ${score>20 
+                ? '<span style="color:green;">PASS 🎉</span>' 
+                : '<span style="color:red;">FAIL ❌</span>'}
+        </div>
+    `;
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
